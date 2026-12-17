@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🎰 Ježíškovo casino</title>
+<style>
+  :root { --a:#d4af37; --b:#b3001b; --bg1:#0b1a2e; --bg2:#1d0b14; --txt:#fff8e7; }
+  body.blue   { --a:#9be3f0; --b:#0a6f8f; --bg1:#04222f; --bg2:#0b4f66; }
+  body.purple { --a:#ff5fc0; --b:#3d0a9a; --bg1:#12053a; --bg2:#5a0a7a; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--txt);
+    background: radial-gradient(circle at 50% 0%, var(--bg2), var(--bg1) 70%); min-height:100vh;
+    display:flex; align-items:center; justify-content:center; padding:20px; overflow-x:hidden; transition: background .8s; }
+  .snow { position:fixed; inset:0; pointer-events:none; z-index:0; }
+  .card { position:relative; z-index:1; width:100%; max-width:460px; text-align:center;
+    background:rgba(0,0,0,.35); border:2px solid var(--a); border-radius:22px; padding:28px 22px;
+    box-shadow:0 0 40px rgba(0,0,0,.5), 0 0 25px color-mix(in srgb, var(--a) 35%, transparent); }
+  h1 { margin:0 0 4px; font-size:1.9rem; letter-spacing:1px; color:var(--a); text-shadow:0 0 12px color-mix(in srgb, var(--a) 60%, transparent); }
+  .sub { opacity:.85; margin:0 0 20px; }
+  .bulbs { display:flex; justify-content:space-between; margin:-10px 4px 16px; }
+  .bulbs i { width:10px; height:10px; border-radius:50%; background:var(--a); animation: blink 1s infinite alternate; }
+  .bulbs i:nth-child(even) { animation-delay:.5s; }
+  @keyframes blink { from{opacity:.25} to{opacity:1; box-shadow:0 0 8px var(--a)} }
+  input { width:100%; padding:14px; font-size:1.1rem; border-radius:12px; border:2px solid var(--a);
+    background:rgba(255,255,255,.08); color:var(--txt); text-align:center; outline:none; }
+  button { font:inherit; cursor:pointer; border:none; border-radius:12px; padding:14px 22px; font-weight:700; font-size:1.05rem;
+    background:linear-gradient(180deg, var(--a), color-mix(in srgb, var(--a) 70%, #000)); color:#1a1a1a; margin-top:12px;
+    box-shadow:0 4px 0 color-mix(in srgb, var(--a) 50%, #000); transition: transform .1s; }
+  button:active { transform:translateY(3px); box-shadow:0 1px 0 color-mix(in srgb, var(--a) 50%, #000); }
+  button:disabled { opacity:.5; cursor:default; }
+  .msg { min-height:1.4em; margin-top:12px; font-weight:600; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
+  .hidden { display:none !important; }
+  .demo { margin-top:18px; font-size:.8rem; opacity:.6; border-top:1px dashed rgba(255,255,255,.3); padding-top:10px; }
+
+  /* automat */
+  .machine { background:linear-gradient(180deg, var(--b), color-mix(in srgb, var(--b) 60%, #000)); border-radius:18px; padding:16px; border:3px solid var(--a); }
+  .reels { display:flex; gap:10px; justify-content:center; background:#111; border-radius:12px; padding:10px; box-shadow: inset 0 0 18px #000; }
+  .reel { width:84px; height:96px; overflow:hidden; background:linear-gradient(180deg,#ddd,#fff 30%,#fff 70%,#ddd); border-radius:8px; position:relative; }
+  .strip { position:absolute; top:0; left:0; right:0; }
+  .sym { height:96px; display:flex; align-items:center; justify-content:center; font-size:56px; }
+  .luck { font-size:1.15rem; margin:6px 0 16px; padding:12px; border-radius:14px; border:2px dashed var(--a); background:rgba(255,255,255,.06); }
+  .luck span { font-size:2rem; }
+  .tokens { margin:12px 0 0; font-size:1.1rem; }
+  .result { min-height:3em; margin-top:14px; font-size:1.1rem; font-weight:700; }
+  .win .reel { animation: glow .5s infinite alternate; }
+  @keyframes glow { to { box-shadow:0 0 18px 4px var(--a); } }
+
+  /* poukaz */
+  .ticket { background:#fff; color:#222; border-radius:16px; overflow:hidden; text-align:left; margin-top:6px; box-shadow:0 10px 30px rgba(0,0,0,.5);
+    animation: pop .6s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pop { from{transform:scale(.3) rotate(-8deg); opacity:0} to{transform:none; opacity:1} }
+  .t-head { background:var(--b); color:#fff; padding:14px 18px; display:flex; justify-content:space-between; align-items:center; }
+  .t-head b { font-size:1.3rem; }
+  .t-head span { color:var(--a); font-size:1.7rem; font-weight:800; }
+  .t-body { padding:16px 18px; }
+  .lbl { font-size:.75rem; text-transform:uppercase; letter-spacing:1px; color:#888; margin-top:10px; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:1.25rem; font-weight:700; display:flex; gap:8px; align-items:center; flex-wrap:wrap; word-break:break-all; }
+  .copy { margin:0; padding:6px 10px; font-size:.8rem; box-shadow:none; }
+  .perf { border-top:2px dashed #ccc; margin:14px -18px 0; }
+  ol { margin:8px 0 0; padding-left:20px; font-size:.95rem; }
+  .note { font-style:italic; margin-top:12px; }
+  .go { display:block; text-align:center; text-decoration:none; margin-top:14px; }
+  .sound { position:fixed; top:12px; right:12px; z-index:3; margin:0; padding:8px 12px; font-size:1.1rem; }
+  canvas#confetti { position:fixed; inset:0; pointer-events:none; z-index:5; }
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas>
+<canvas id="confetti"></canvas>
+<button class="sound" id="soundBtn" title="Zvuk">🔇</button>
+
+<!-- 1) vstup -->
+<div class="card" id="login">
+  <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1>🎰 JEŽÍŠKOVO CASINO</h1>
+  <input id="pw" type="password" placeholder="Zadej heslo" autocomplete="off">
+  <button id="enter">Vstoupit 🎄</button>
+  <div class="msg" id="loginMsg"></div>
+</div>
+
+<!-- 2) automat -->
+<div class="card hidden" id="game">
+  <div class="bulbs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h1 id="hello">Vítej v Ježíškově casinu! 🎄</h1>
+  <div class="luck">Dostáváš <b>3 žetony</b><br><span>🪙 🪙 🪙</span><br>Hodně štěstí! 🍀</div>
+  <div class="machine" id="machine">
+    <div class="reels">
+      <div class="reel"><div class="strip"></div></div>
+      <div class="reel"><div class="strip"></div></div>
+      <div class="reel"><div class="strip"></div></div>
+    </div>
+    <div class="tokens" id="tokens">🪙 🪙 🪙</div>
+  </div>
+  <button id="spin">ZATOČIT! 🎰</button>
+  <div class="result" id="result"></div>
+</div>
+
+<!-- 3) výhra -->
+<div class="card hidden" id="prize">
+  <h1>🎉 JACKPOT! 🎉</h1>
+  <p class="sub" id="prizeSub"></p>
+  <div class="ticket">
+    <div class="t-head"><b id="tAir">✈️</b><span id="tAmt"></span></div>
+    <div class="t-body">
+      <div class="lbl">Poukaz na letenky – kód</div>
+      <div class="code"><span id="tCode"></span><button class="copy" data-copy="tCode">Kopírovat</button></div>
+      <div id="pinWrap">
+        <div class="lbl">PIN</div>
+        <div class="code"><span id="tPin"></span><button class="copy" data-copy="tPin">Kopírovat</button></div>
+      </div>
+      <div class="lbl">Platnost do</div>
+      <div class="code"><span id="tExp"></span></div>
+      <div class="perf"></div>
+      <div class="lbl">Jak ho uplatnit</div>
+      <ol id="tSteps"></ol>
+      <div class="note" id="tNote"></div>
+      <div class="note" style="text-align:right"><b id="tFrom"></b></div>
+      <a class="go" id="tUrl" target="_blank" rel="noopener"><button>Vybrat let ✈️</button></a>
+    </div>
+  </div>
+</div>
+
+<script>
+const VAULT = [{"s":"Ne+YEfxEGfdrAxxT93qb0A==","i":"A4+UQkDR2iUShWNo","c":"YYYq70AvEC4rXPYUIfUjIHolAIuNBzJKtAOM7M3p9HOEV0LhpYmuTLYsPkTMen647Wq0zwslBQxTw7iKAXUtQwsyVu+O8zk/ecD+pjQX1j5DhpCXWEv2391vicvABDQ+E/779++6rYL9jUUsPmgqL4Ni8i1l5Gy+d+zuMRLUDrSWnMA9RiCkpfOgbTDs6vs9lOt/NGOy8yfbmkRuIG/QesqZqc9IIGy3oO8h5U0MBjJCGdq53xNx6VEkIPo3l3UADEHATIedzmh5GRth6udanG7h6T2zO4m+ShtCiFanX4GuN00Sge1BWo2BXBY99nujNAgzrlILoUjZhiqjz/QVbOdnlI4EmnwMr4TzxpHHCPisPnrqZ1dbNAicIj8MQ9QnVKlqQ49UJvO0gtqpsd93r/KuxKFIoClFizocGbcwF1xgFXW5SDV65vOGAIwCRYi/W3zHjwZbsnsui+BeOaOu7Xag9goVYoavksCWyWX0DIJrKp9qa87fQjWJ3/BxGNPURS4GJnIwh1nSDI768RKxjO8gcNN4Skp97GkfsK8v50d0aFWfPqbt3le76RD/kKdsZ6NZLrQM3zz+OoM1nlwkkuhHYPoVT6V3U89AEizfa8aX7qxXPLJgD2zbD/D0"},{"s":"zr8KpIM9NCr8l2kpQ7syYQ==","i":"A6cygCbmhi/n/2g6","c":"mkSJRqJQB+fH1ywSfmGhV4NkswY81hi3Qi4bej70sdm9btRkJRn2ZtB+tjAHyBq0KI7NjTlT2raJHhc0BPzDVxv7aW92pDqZShg2/Pm91m0STUjstMBxiahGC3YgQHdvp+0BTP1aU7kiR0cwe0OWZQ1X0ZFU5Xp5krnS6aPcDsta9H0jdABywGvcV05cAf0EbPHnL2KTQdMgggbo7xS19Uy85njFjnho6JGCLK93YukbkaArG+Os4LR1+MTEIliNiLJjTmKPjNQcKyou9dlQ5gRATA0ytMXM+u75AKMLvV2Y9EbwlF83FF6lDPYCM1lIM0sI/ODIxQBJipLCIr8kZvCcV995Hsm8psp5LsG6a8EoHvc1r2V7GmcOnrwJdnq9/i1vXg2G6C/cEUWI3VUTZgu1S2IueQnEF44nigw3xTG6ktcqKxfuH5vDhDwGGQyH9rznLIM+Toq8OotCd1Kx0dEQc21TMUVHhRuQOgadlYT2ChV5DZUkzQIT0VGrHCBw2ZYeqzR+OFFhZwuoL8B+HaMwDrFRYZq6WjZWbEXc81xbTiRjwfC5w+/iN1ag+dnU/g6C/3PhQM5BMKzh3QG72c2PmyGkeScT+cdYoEh8jSU="},{"s":"D2HV/cEbZEgfXDQaSn8+SQ==","i":"BOfx5F6tk7dTBaKA","c":"ZuLQaNBa6ph2X/n1D/EdT3jhTWunqWMOGZgI3atMihLM/1p2gVPfHGKXaVfk4io8slXkqE5D5J5w0JchXScEeZlIn5QZK1q/dxMwkwIkcaz1d2ICrixcg+slCvf45VB1RPpnkrA+kNlJFwI/BJTxRcz6cFC3e4bM+d4UHZ9zi3bqk5xD5dO12JINtt8Yt8drmFSjEa5DZgTZDlx3KPAxUWO2ScPpdfGk77l9C9OPoypBHH9T51WwtKpatC5U3z5xTMlAiR47ZjVFR/LIgo3L5dD8ll6/ssqOTG33eNqtjnldAMavoGQb2mkK4fGwMFkDRYZW7zbe2Cdkgz4M9li5k3ja8Wsflfnz7kxLV0pO3InL0Std/jMwpolJqql0dztsfve0RRE3oOJi0o4pXo9ZlSO7vjEuSWISxikexAUsbuKylkqDzv+Q3vSQznByM4PnH5urXNBE1lb0Fx2lsf7UNbt1LrIvlKiZgMJY2vUaGeizR8sX1l73bJgT6FWk4QgPeybH0pBSMoohTIHqllTL59GMnhprpu72NxJNnlPfiYA9YiImhVVQF2wBbeBnfY7sdNXscbER0EKc5/a3ieg+9f2zCDo21eYyJM8VfCFoJDw="}];
+const $ = id => document.getElementById(id);
+const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s\/]+/g,'');
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function tryOpen(pw, blob) {
+  try {
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm(pw)), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({name:'PBKDF2', salt:fromB64(blob.s), iterations:200000, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:fromB64(blob.i)}, key, fromB64(blob.c));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch { return null; }
+}
+
+/* ---------- zvuk ---------- */
+let ac = null, soundOn = false, musicGain = null, musicTimer = null;
+function ensureAudio() { if (!ac) { ac = new (window.AudioContext||window.webkitAudioContext)(); musicGain = ac.createGain(); musicGain.gain.value = 0; musicGain.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); }
+function setSound(on) {
+  soundOn = on; $('soundBtn').textContent = on ? '🔊' : '🔇';
+  if (on) { ensureAudio(); startMusic(); musicGain.gain.setTargetAtTime(.5, ac.currentTime, .3); }
+  else if (musicGain) musicGain.gain.setTargetAtTime(0, ac.currentTime, .2);
+}
+$('soundBtn').onclick = () => { $('soundBtn').dataset.touched = 1; setSound(!soundOn); };
+
+/* Jingle Bells (lidová melodie, 1857) – syntetizovaná, žádný soubor */
+const N = { C3:130.8, F3:174.6, G3:196, C4:261.6, D4:293.7, E4:329.6, F4:349.2, G4:392, C5:523.3, D5:587.3, E5:659.3, F5:698.5, G5:784 };
+const A1 = [['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+            ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5]];
+const MEL = [...A1, ['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+             ...A1, ['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+const BASS = ['C3','C3','C3','C3','F3','C3','G3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];
+const Q = .36; // délka čtvrťové noty v s
+function tone(f, t, d, type, vol) {
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + d);
+  o.connect(g).connect(musicGain); o.start(t); o.stop(t + d + .05);
+}
+function scheduleLoop(t0) {
+  let t = t0;
+  MEL.forEach(([n, d]) => { tone(N[n], t, d*Q*.95, 'triangle', .09); tone(N[n]*2, t, Math.min(d*Q, .5), 'sine', .025); t += d*Q; });
+  BASS.forEach((n, i) => { for (let b = 0; b < 4; b += 2) tone(N[n], t0 + (i*4 + b)*Q, Q*1.6, 'sine', .07); });
+  return t;
+}
+function startMusic() {
+  if (musicTimer) return;
+  let next = ac.currentTime + .1;
+  const loop = () => { const end = scheduleLoop(next); const len = end - next; next = end + Q*2; musicTimer = setTimeout(loop, (len + Q*2 - 1) * 1000); };
+  loop();
+}
+function beep(f=600, d=.05, type='square', vol=.05, when=0) {
+  if (!soundOn || !ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(vol, ac.currentTime+when); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime+when+d);
+  o.connect(g).connect(ac.destination); o.start(ac.currentTime+when); o.stop(ac.currentTime+when+d+.02);
+}
+const fanfare = () => [523,659,784,1047,784,1047].forEach((f,i)=>beep(f,.25,'triangle',.12,i*.15));
+const sad = () => [400,350,300,220].forEach((f,i)=>beep(f,.3,'sawtooth',.06,i*.25));
+
+/* ---------- přihlášení ---------- */
+const nope = ['🚨 Ochranka tě vyvádí… zkus to znovu.', '🕵️ Tohle heslo zná jen Ježíšek. A ten ho neříká.', '🎅 Špatně! Sobík Rudolf se směje.', '🍪 Za tohle heslo dostaneš maximálně uhlí.'];
+let me = null;
+async function enter() {
+  const pw = $('pw').value; if (!pw.trim()) return;
+  $('enter').disabled = true; $('loginMsg').textContent = '🔐 Ověřuji u Ježíška…';
+  for (const b of VAULT) { me = await tryOpen(pw, b); if (me) break; }
+  $('enter').disabled = false;
+  if (!me) { $('loginMsg').textContent = nope[Math.floor(Math.random()*nope.length)]; const c=$('login'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); sad(); return; }
+  if (!$('soundBtn').dataset.touched) setSound(true);
+  document.body.className = me.theme;
+  $('login').classList.add('hidden'); $('game').classList.remove('hidden');
+  initReels();
+}
+$('enter').onclick = enter;
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') enter(); });
+
+/* ---------- automat ---------- */
+const SYMS = ['🍒','🔔','🍋','⭐','🎄','🎁','🍀','💎','⛄','🍪'];
+const H = 96;
+const reels = [...document.querySelectorAll('.strip')];
+let current = ['🎄','🎁','⭐'];
+let spinNo = 0;
+function initReels() { reels.forEach((s,i) => { s.innerHTML = `<div class="sym">${current[i]}</div>`; s.style.transition='none'; s.style.transform='translateY(0)'; }); }
+
+function spinReel(strip, from, to, len, dur) {
+  return new Promise(res => {
+    const items = [from]; for (let k=0;k<len;k++) items.push(SYMS[Math.floor(Math.random()*SYMS.length)]); items.push(to);
+    strip.innerHTML = items.map(x=>`<div class="sym">${x}</div>`).join('');
+    strip.style.transition = 'none'; strip.style.transform = 'translateY(0)'; void strip.offsetWidth;
+    strip.style.transition = `transform ${dur}s cubic-bezier(.15,.7,.2,1)`;
+    strip.style.transform = `translateY(-${(items.length-1)*H}px)`;
+    let t = 0; const tick = setInterval(()=>{ beep(500+Math.random()*400,.03); t+=90; if (t>dur*900) clearInterval(tick); }, 90);
+    setTimeout(()=>{ clearInterval(tick); beep(220,.08,'square',.08); res(); }, dur*1000+50);
+  });
+}
+
+function pickDistinct(n) { const a = [...SYMS].sort(()=>Math.random()-.5); return a.slice(0,n); }
+async function spin() {
+  if (spinNo >= 3) return;
+  $('spin').disabled = true; $('result').textContent = ''; $('machine').classList.remove('win');
+  spinNo++;
+  $('tokens').textContent = '🪙 '.repeat(3-spinNo) + '⚫ '.repeat(spinNo);
+  let target, durs;
+  if (spinNo === 1) { target = pickDistinct(3); durs = [1.2,1.6,2.0]; }
+  else if (spinNo === 2) { const [a,b] = pickDistinct(2); target = [a,a,b]; durs = [1.2,1.6,2.8]; }
+  else { target = ['✈️','✈️','✈️']; durs = [1.4,2.0,4.2]; $('result').textContent = '🥁 Poslední žeton… všechno nebo nic!'; }
+  await Promise.all(reels.map((s,i)=>spinReel(s, current[i], target[i], 14+i*6+(spinNo===3?i*10:0), durs[i])));
+  current = target;
+  if (spinNo === 1) { $('result').textContent = 'Nic… 😕 Nevzdávej to, máš ještě 2 žetony!'; sad(); $('spin').textContent = 'Zkusit znovu 🎰'; }
+  else if (spinNo === 2) { $('result').textContent = 'Áááá, těsně vedle! 😱 Zbývá poslední žeton…'; sad(); $('spin').textContent = 'POSLEDNÍ ŽETON! 🎰'; }
+  else { $('machine').classList.add('win'); $('result').textContent = '✈️ ✈️ ✈️  JACKPOT!!!'; fanfare(); confetti(); setTimeout(showPrize, 1800); return; }
+  $('spin').disabled = false;
+}
+$('spin').onclick = spin;
+
+/* ---------- výhra ---------- */
+function showPrize() {
+  $('game').classList.add('hidden'); $('prize').classList.remove('hidden');
+  $('prizeSub').textContent = me.sub || 'Vyhráváš poukaz na letenky! Kam to bude? 🌍';
+  $('tAir').textContent = '✈️ ' + me.airline; $('tAmt').textContent = me.amount;
+  $('tCode').textContent = me.code; $('tExp').textContent = me.exp;
+  if (me.pin) $('tPin').textContent = me.pin; else $('pinWrap').classList.add('hidden');
+  $('tSteps').innerHTML = me.steps.map(s=>`<li>${s}</li>`).join('');
+  $('tNote').textContent = me.note || ''; $('tNote').classList.toggle('hidden', !me.note); $('tFrom').textContent = '🎅 Ježíšek'; $('tUrl').href = me.url;
+  confetti();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  navigator.clipboard?.writeText($(b.dataset.copy).textContent).then(()=>{ b.textContent='Zkopírováno ✓'; setTimeout(()=>b.textContent='Kopírovat',1500); });
+});
+
+/* ---------- konfety ---------- */
+function confetti() {
+  const c = $('confetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const cols = [getComputedStyle(document.body).getPropertyValue('--a'), '#fff', '#ff3b3b', '#3bd16f', '#3b8bff'];
+  const P = Array.from({length:180}, () => ({ x: c.width/2, y: c.height/3, vx:(Math.random()-.5)*14, vy:Math.random()*-14-4, r:Math.random()*6+3, c:cols[Math.floor(Math.random()*cols.length)], a:Math.random()*6 }));
+  let f = 0; (function loop(){ x.clearRect(0,0,c.width,c.height);
+    P.forEach(p => { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += .2; x.save(); x.translate(p.x,p.y); x.rotate(p.a); x.fillStyle=p.c; x.fillRect(-p.r,-p.r/2,p.r*2,p.r); x.restore(); });
+    if (++f < 200) requestAnimationFrame(loop); else x.clearRect(0,0,c.width,c.height); })();
+}
+
+/* ---------- sníh ---------- */
+(function snow(){ const c=$('snow'), x=c.getContext('2d'); let F=[];
+  const rs=()=>{ c.width=innerWidth; c.height=innerHeight; F=Array.from({length:70},()=>({x:Math.random()*c.width,y:Math.random()*c.height,r:Math.random()*2.5+.8,s:Math.random()*.8+.3})); };
+  rs(); addEventListener('resize', rs);
+  (function l(){ x.clearRect(0,0,c.width,c.height); x.fillStyle='rgba(255,255,255,.8)';
+    F.forEach(f=>{ f.y+=f.s; f.x+=Math.sin(f.y/40)*.3; if(f.y>c.height){f.y=-5;f.x=Math.random()*c.width;} x.beginPath(); x.arc(f.x,f.y,f.r,0,7); x.fill(); });
+    requestAnimationFrame(l); })();
+})();
+</script>
+</body>
+</html>
